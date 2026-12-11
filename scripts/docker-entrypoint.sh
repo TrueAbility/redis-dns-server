@@ -17,7 +17,11 @@ else
     USER_PASS=""
 fi
 
-URI="redis://${USER_PASS}${REDIS_HOST}:${REDIS_PORT}/${REDIS_DB}"
+# Pass the URL (it contains the password) through the environment, not as a
+# command-line argument, so it does not show up in ps or /proc/<pid>/cmdline.
+REDIS_SERVER_URL="redis://${USER_PASS}${REDIS_HOST}:${REDIS_PORT}/${REDIS_DB}"
+export REDIS_SERVER_URL
+unset USER_PASS REDIS_PASSWORD
+
 /redis-dns-server \
-    --hostname=${HOSTNAME} \
-    --redis-server-url=${URI}
+    --hostname=${HOSTNAME}
