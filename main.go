@@ -40,9 +40,12 @@ func main() {
 	if *help {
 		flag.Usage()
 		os.Exit(0)
-	} else if *redisServerURLStr == "" {
+	}
+
+	*redisServerURLStr = resolveRedisServerURL(*redisServerURLStr, os.Getenv)
+	if *redisServerURLStr == "" {
 		flag.Usage()
-		log.Println("  -redis-server-url is a required parameter")
+		log.Printf("  -redis-server-url or %s is required\n", redisServerURLEnv)
 		os.Exit(1)
 	}
 
@@ -57,6 +60,21 @@ func main() {
 
 	go server.listenAndServe(hostPort, "udp")
 	server.listenAndServe(hostPort, "tcp")
+}
+
+// redisServerURLEnv names the environment variable read when the
+// -redis-server-url flag is empty. Passing the URL, which contains the Redis
+// password, through the environment keeps it out of the process's command
+// line, where any user who can run ps or read /proc/<pid>/cmdline sees it.
+const redisServerURLEnv = "REDIS_SERVER_URL"
+
+// resolveRedisServerURL returns the -redis-server-url flag value, or the
+// REDIS_SERVER_URL environment variable when the flag is empty.
+func resolveRedisServerURL(flagValue string, getenv func(string) string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	return getenv(redisServerURLEnv)
 }
 
 // Header fancy ascii art

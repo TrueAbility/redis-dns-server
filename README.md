@@ -72,6 +72,17 @@ SET "bscreen.co." "{\"fqdn\":\"bscreen.co.\",\"cnames\":[\"us-east-1.antimony.io
 Port `53` is the standard port. Using a port less than `1024` will require
 root privileges.
 
+When the Redis URL contains a password, set it in the `REDIS_SERVER_URL`
+environment variable instead of passing `-redis-server-url`, so the password
+does not appear in the process list (`ps`, `/proc/<pid>/cmdline`):
+
+```
+REDIS_SERVER_URL=redis://:password@127.0.0.1:6379/0 ./redis-dns-server -port 5300
+```
+
+The Docker entrypoint does this for you from `REDIS_HOST`, `REDIS_PORT`,
+`REDIS_DB`, `REDIS_USERNAME` and `REDIS_PASSWORD`.
+
 ## Development
 
 ### Building
